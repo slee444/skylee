@@ -156,7 +156,9 @@ var SHINDAN = (function () {
     // 90日の進め方：最初の月は優先課題、次に手軽なもの、最後に時間のかかるもの
     var m2 = rest.filter(function (x) { return x.ef === 1; }).slice(0, 3), m3 = rest.filter(function (x) { return x.ef > 1; }).slice(0, 3);
     var sorted = cats.filter(function (c) { return c.score !== null; }).sort(function (a, b) { return b.score - a.score; });
-    return { total: total, stage: stage[1], lead: stage[2], cats: cats, items: items, top: top, plan: [top, m2, m3], best: sorted[0], worst: sorted[sorted.length - 1], ind: IND[PROFILE[1].o[ans.ind]] || IND['その他'], offer: offer(ans, site) };
+    // 「原因の候補」は、最初に直すことの1つ目と同じ分野にそろえる
+    var first = top[0] && cats.filter(function (c) { return c.id === top[0].cat; })[0], worst = first && first !== sorted[0] ? first : sorted[sorted.length - 1];
+    return { total: total, stage: stage[1], lead: stage[2], cats: cats, items: items, top: top, plan: [top, m2, m3], best: sorted[0], worst: worst, ind: IND[PROFILE[1].o[ans.ind]] || IND['その他'], offer: offer(ans, site) };
   }
   function offer(ans, site) {
     if (ans.nosite || (site && !site.vp)) return { n: 'サイト制作 10万円〜', t: 'まず1ページのサイトから整えるのが合いそうです。複数ページの場合は30万円〜です。' };
