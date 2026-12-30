@@ -287,7 +287,7 @@ var p=new URLSearchParams();
 p.append(FIELDS.name,val('nm'));p.append(FIELDS.company,val('co'));p.append(FIELDS.email,val('em'));p.append(FIELDS.phone,val('tl'));
 p.append(FIELDS.message,'【ご相談内容】'+(picked('topic')||'未選択')+'\n【会社の状況】'+(picked('biz')||'未選択')+'\n【ご要望】'+(val('msg')||'記入なし'));
 busy=true;$('fNext').disabled=$('fBack').disabled=true;$('fNext').textContent='送信中…';$('fErr').hidden=true;
-send(p).then(function(){f.hidden=true;$('fDone').hidden=false;$('fDone').focus({preventScroll:true});$('consult').scrollIntoView()})
+send(p).then(function(){try{gtag('event','generate_lead',{form_name:'consult'})}catch(e){}f.hidden=true;$('fDone').hidden=false;$('fDone').focus({preventScroll:true});$('consult').scrollIntoView()})
 .catch(function(){err('送信に失敗しました。お手数ですが <a href="mailto:contact@skylee.jp" style="text-decoration: underline">contact@skylee.jp</a> まで直接ご連絡ください。')})
 .then(function(){busy=false;$('fNext').disabled=$('fBack').disabled=false;$('fNext').textContent='送信する'})});
 function send(p){return fetch(ACTION,{method:'POST',mode:'no-cors',body:p})}
