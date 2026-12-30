@@ -34,16 +34,16 @@
     if ($('rival').value.trim() && !v) { bad('rival', '比べたい会社のアドレスをご確認ください。空欄でも進めます。'); return; }
     begin(u, v);
   });
-  function bad(i, m) { $('startErr').textContent = m; $('startErr').hidden = false; $(i).setAttribute('aria-invalid', 'true'); $(i).focus(); }
+  function bad(i, m) { $('startErr').textContent = m; $('startErr').hidden = false; $('url').removeAttribute('aria-invalid'); $('rival').removeAttribute('aria-invalid'); $(i).setAttribute('aria-invalid', 'true'); $(i).focus(); }
   $('nosite').addEventListener('click', function () { begin('', ''); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-top]'), function (b) { b.addEventListener('click', function () { window.scrollTo(0, 0); $('url').focus(); }); });
-  function begin(u, v) { if (C.demo && u) { u = 'https://' + C.demo.site.host + '/'; v = v && 'https://' + C.demo.rival.host + '/'; } st = { url: u, rival: v, a: { worry: [], nosite: !u }, i: 0 }; started = Date.now(); startScan(); ev('shindan_start', { has_site: u ? 1 : 0, from: src }); question(); }
+  function begin(u, v) { $('startErr').hidden = true; $('url').removeAttribute('aria-invalid'); $('rival').removeAttribute('aria-invalid'); if (C.demo && u) { u = 'https://' + C.demo.site.host + '/'; v = v && 'https://' + C.demo.rival.host + '/'; } st = { url: u, rival: v, a: { worry: [], nosite: !u }, i: 0 }; started = Date.now(); startScan(); ev('shindan_start', { has_site: u ? 1 : 0, from: src }); question(); }
 
   // 2. 質問（1画面に1問）
   function question() {
     save();
     var s = steps[st.i], q = s[1], v = st.a[q.id], multi = !!q.multi, pct = Math.round(st.i / steps.length * 100);
-    view('<div class="card"><div class="prog"><span>' + ['', '会社のこと', 'いまの集客', 'これからのこと'][s[0]] + '</span><span>' + (st.i + 1) + '／' + steps.length + '問</span></div><div class="track"><i style="width:' + pct + '%"></i></div>'
+    view('<div class="card"><div class="prog"><span>' + ['', 'お悩みと会社のこと', 'いまの集客', 'これからのこと'][s[0]] + '</span><span>' + (st.i + 1) + '／' + steps.length + '問</span></div><div class="track"><i style="width:' + pct + '%"></i></div>'
       + '<fieldset><legend id="ttl" tabindex="-1">' + h(q.q) + '</legend>' + (q.h ? '<p class="hint">' + h(q.h) + '</p>' : '') + '<div class="ans' + (q.o.length > 5 ? ' two2' : '') + '">'
       + q.o.map(function (o, i) { var on = multi ? v.indexOf(i) >= 0 : v === i; return '<button type="button" data-i="' + i + '" aria-pressed="' + on + '">' + h(o) + '</button>'; }).join('') + '</div></fieldset>'
       + '<div class="nav2"><button type="button" class="ghost" id="back">戻る</button>' + (multi ? '<button type="button" class="btn" id="next">次へ</button>' : v >= 0 ? '<button type="button" class="ghost" id="next">次へ</button>' : '') + '</div></div>');
@@ -76,21 +76,22 @@
   // 4. 結果の一部と、連絡先の入力
   function teaser() {
     var r = S.evaluate(st.a, siteOf()); ev('shindan_score', { score: r.total }); 
-    view('<div class="card"><div class="res"><div>' + gauge(r.total) + '</div><div><p class="stage" id="ttl" tabindex="-1">' + h(r.stage) + '</p><p>' + h(r.lead) + '</p><p class="pair"><span>強い所</span>' + h(r.best.n) + '</p><p class="pair"><span class="w">先に直す所</span>' + h(r.worst.n) + '</p></div></div>'
+    view('<div class="card"><div class="res"><div>' + gauge(r.total) + '</div><div><p class="stage" id="ttl" tabindex="-1">' + h(r.stage) + '</p><p>' + h(r.lead) + '</p><p class="pair"><span class="w">原因の候補</span>' + h(r.worst.n) + '</p><p class="pair"><span>強い所</span>' + h(r.best.n) + '</p></div></div>'
       + (st.url && !siteOf() ? '<p class="note">サイトを自動で確認できなかったため、ご回答だけで採点しています。</p>' : '')
-      + '<div class="lock" aria-hidden="true">' + r.top.map(function (x, i) { return '<div><b>優先課題 ' + (i + 1) + '</b><span></span><span></span></div>'; }).join('') + '</div></div>'
-      + '<form class="card" id="lead" novalidate><h2>レポートの全文を見る</h2><p>ご入力後すぐに画面で見られます。同じ内容をメールでもお送りします。</p><ul class="get"><li>最初に取り組む3つと、その進め方</li><li>全' + r.items.filter(function (x) { return x.r !== null; }).length + '項目の結果と直し方</li>' + (scan && scan.r && scan.r.rival ? '<li>比べたい会社との比較表</li>' : '') + '<li>90日の進め方</li><li>業種別のヒント</li></ul>'
-      + '<div class="fields">' + [['co', '会社名・屋号', 'text', 'organization'], ['nm', 'お名前', 'text', 'name'], ['em', 'メールアドレス', 'email', 'email'], ['tl', '電話番号', 'tel', 'tel']].map(function (f) { return '<label for="' + f[0] + '"><span>' + f[1] + ' <em>必須</em></span><input id="' + f[0] + '" name="' + f[0] + '" type="' + f[2] + '" autocomplete="' + f[3] + '" required maxlength="120"></label>'; }).join('') + '</div>'
+      + '<div class="lock" aria-hidden="true">' + r.top.map(function (x, i) { return '<div><b>直すこと ' + (i + 1) + '</b><span></span><span></span></div>'; }).join('') + '</div></div>'
+      + '<form class="card" id="lead" novalidate><h2>原因と、最初に直すこと3つを見る</h2><p>ご入力後すぐに画面で見られます。同じ内容をメールでもお送りします。</p><ul class="get"><li>考えられる原因と、最初に直すこと3つ</li><li>全' + r.items.filter(function (x) { return x.r !== null; }).length + '項目の結果と直し方</li>' + (scan && scan.r && scan.r.rival ? '<li>比べたい会社との比較表</li>' : '') + '<li>90日の進め方</li><li>業種別のヒント</li></ul>'
+      + '<div class="fields">' + [['co', '会社名・屋号', 'text', 'organization'], ['nm', 'お名前', 'text', 'name'], ['em', 'メールアドレス', 'email', 'email'], ['tl', '電話番号', 'tel', 'tel']].map(function (f) { return '<label for="' + f[0] + '"><span>' + f[1] + (f[0] === 'tl' ? ' <em id="tlr" class="opt">任意</em>' : ' <em>必須</em>') + '</span><input id="' + f[0] + '" name="' + f[0] + '" type="' + f[2] + '" autocomplete="' + f[3] + '"' + (f[0] === 'tl' ? '' : ' required') + ' maxlength="120"></label>'; }).join('') + '</div>'
       + '<div class="hp" aria-hidden="true"><label>この欄は空のままにしてください<input id="hp" tabindex="-1" autocomplete="off"></label></div>'
-      + '<label class="ck"><input type="checkbox" id="talk"><span><b>30分の無料解説を希望する</b><small>オンラインで結果を一緒に見ながら、順番を決めます。毎月3社までです。</small></span></label>'
+      + '<label class="ck"><input type="checkbox" id="talk"><span><b>30分の無料解説を希望する</b><small>オンラインで結果を一緒に見ながら、順番を決めます。毎月3社までです。日程のご連絡のため、電話番号もご入力ください。</small></span></label>'
       + '<label class="ck"><input type="checkbox" id="ok"><span>集客に役立つ情報やサービスの案内メールを受け取る（任意）<small>いつでも停止できます。</small></span></label>'
       + '<p id="err" class="err" role="alert" hidden></p><button class="btn wide" id="send">レポートを見る</button><p class="fine">入力内容は、診断結果のお届けとご連絡に使います。詳しくは<a href="/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p></form>');
+    $('talk').addEventListener('change', function () { $('tlr').textContent = this.checked ? '必須' : '任意'; $('tlr').className = this.checked ? '' : 'opt'; $('tl').required = this.checked; });
     $('lead').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
   }
   var sending = false;
   function submit() {
     if (sending) return; var v = function (i) { return $(i).value.trim(); };
-    var ng = [['co', '会社名・屋号'], ['nm', 'お名前'], ['em', 'メールアドレス'], ['tl', '電話番号']].filter(function (x) { var ok = v(x[0]) && (x[0] !== 'em' || /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v('em'))) && (x[0] !== 'tl' || /^\D*(\d\D*){10,15}$/.test(v('tl').normalize('NFKC'))); $(x[0]).setAttribute('aria-invalid', !ok); return !ok; });
+    var ng = [['co', '会社名・屋号'], ['nm', 'お名前'], ['em', 'メールアドレス'], ['tl', '電話番号']].filter(function (x) { var ok = (v(x[0]) || (x[0] === 'tl' && !$('talk').checked)) && (x[0] !== 'em' || /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v('em'))) && (x[0] !== 'tl' || !v('tl') || /^\D*(\d\D*){10,15}$/.test(v('tl').normalize('NFKC'))); $(x[0]).setAttribute('aria-invalid', !ok); return !ok; });
     if (ng.length) { $('err').textContent = ng.map(function (x) { return x[1]; }).join('、') + 'をご確認ください。'; $('err').hidden = false; $(ng[0][0]).focus(); return; }
     var lead = { co: v('co'), nm: v('nm'), em: v('em'), tl: v('tl'), talk: $('talk').checked, ok: $('ok').checked }, r = S.evaluate(st.a, siteOf());
     sending = true; $('send').disabled = true; $('send').textContent = '送信しています…'; $('err').hidden = true;
@@ -101,7 +102,7 @@
     }).catch(function (e) {
       if (e && e.input) throw e;
       // 診断の仕組みにつながらないときは、相談フォームへ送ってリードを残す
-      var p = new URLSearchParams(); p.append(FORM.name, lead.nm); p.append(FORM.company, lead.co); p.append(FORM.email, lead.em); p.append(FORM.phone, lead.tl);
+      var p = new URLSearchParams(); p.append(FORM.name, lead.nm); p.append(FORM.company, lead.co); p.append(FORM.email, lead.em); if (lead.tl) p.append(FORM.phone, lead.tl);
       p.append(FORM.message, '【無料クイック診断】' + (st.url || 'サイトなし') + '\n総合' + r.total + '点／優先課題：' + r.top.map(function (x) { return x.n; }).join('、') + '\n無料解説：' + (lead.talk ? '希望' : '希望なし') + '／案内メール：' + (lead.ok ? '同意' : '同意なし') + '\n' + steps.map(function (s) { var a = st.a[s[1].id]; return s[1].q + '→' + (s[1].multi ? a.map(function (i) { return s[1].o[i]; }).join('、') : s[1].o[a]); }).join('\n'));
       return fetch(FORM.u, { method: 'POST', mode: 'no-cors', body: p }).then(function () { return { mail: false }; });
     }).then(function (x) {
@@ -115,15 +116,15 @@
   function mark(r) { return r === null ? '<span class="mk n">判定なし</span>' : r > 0.67 ? '<span class="mk g">良い</span>' : r >= 0.34 ? '<span class="mk y">惜しい</span>' : '<span class="mk r">要改善</span>'; }
   var LV = ['', '手軽', '数日', '1か月〜'], IM = ['', '小', '中', '大'];
   function report(d, msg, talk, no) {
-    var r = S.evaluate(d.a, d.s), pl = ['1か月目：優先課題に集中する', '2か月目：手軽に直せる所を片づける', '3か月目：時間のかかる所に着手する'];
-    var P = S.PROFILE, prof = [P[0], P[1], P[2]].map(function (q) { return q.o[d.a[q.id]]; }).filter(Boolean).join('／');
+    var r = S.evaluate(d.a, d.s), pl = ['1か月目：最初に直すこと3つに集中する', '2か月目：手軽に直せる所を片づける', '3か月目：時間のかかる所に着手する'];
+    var P = S.PROFILE, prof = [P[1], P[2]].map(function (q) { return q.o[d.a[q.id]]; }).filter(Boolean).join('／');
     var line = C.line ? '<a class="btn lineb" target="_blank" rel="noopener" href="' + h(C.line) + '">LINEで質問する</a>' : '';
     var cmp = d.s && d.v ? '<section class="card"><h2>比べたい会社との比較</h2><p>両方のトップページを、同じ基準で自動確認した結果です。</p><table class="cmp"><thead><tr><th>項目</th><th>' + h(d.s.host || '自社') + '</th><th>' + h(d.v.host || '比べたい会社') + '</th></tr></thead><tbody>' + S.CHECKS.map(function (c) { return '<tr><td>' + h(c.n) + '</td><td>' + mark(c.f(d.s)) + '</td><td>' + mark(c.f(d.v)) + '</td></tr>'; }).join('') + '</tbody></table></section>' : '';
     view('<div class="rep">' + (msg ? '<p class="done" role="status">' + h(msg) + (no ? '（受付番号 ' + h(no) + '）' : '') + (talk ? '<br>無料解説の日程は、あらためてご連絡します。' : '') + '</p>' : '')
-      + '<section class="card"><h1 id="ttl" tabindex="-1">集客クイック診断レポート</h1><p class="meta">' + h([d.h || 'サイトなし', prof].filter(Boolean).join('　')) + '</p><div class="res"><div>' + gauge(r.total) + '</div><div><p class="stage">' + h(r.stage) + '</p><p>' + h(r.lead) + '</p>' + (r.best.score > r.worst.score ? '<p>いちばん強いのは「' + h(r.best.n) + '」、先に手を入れたいのは「' + h(r.worst.n) + '」です。</p>' : '') + '</div></div>'
+      + '<section class="card"><h1 id="ttl" tabindex="-1">集客クイック診断レポート</h1><p class="meta">' + h([d.h || 'サイトなし', prof].filter(Boolean).join('　')) + '</p><div class="res"><div>' + gauge(r.total) + '</div><div><p class="stage">' + h(r.stage) + '</p><p>' + h(r.lead) + '</p>' + (r.best.score > r.worst.score ? '<p>問い合わせが増えにくい原因は、「' + h(r.worst.n) + '」にありそうです。一方、「' + h(r.best.n) + '」は強みです。</p>' : '') + '</div></div>'
       + (d.h && !d.s ? '<p class="note">サイトを自動で確認できなかったため、ご回答だけで採点しています。</p>' : '')
       + '<div class="cats">' + r.cats.map(function (c) { return '<div><p><b>' + h(c.n) + '</b><small>' + h(c.s) + '</small></p><div class="bar"><i style="width:' + (c.score || 0) + '%"></i></div><strong>' + (c.score === null ? '対象外' : c.score) + '</strong></div>'; }).join('') + '</div></section>'
-      + '<section class="card"><h2>最初に取り組む3つ</h2><p>効果の大きさ、手間、気になっていることから順番を決めました。</p>' + (r.top.length ? '' : '<p>大きな課題は見つかりませんでした。いまの取り組みを続けながら、うまくいっている入口に時間を集めてください。</p>') + r.top.map(function (x, i) { return '<article class="top3"><h3><span>' + (i + 1) + '</span>' + h(x.n) + '</h3><p class="now">いまの状態　' + h(x.v) + '</p><p>' + h(x.why) + '</p><div class="todo"><b>まずやること</b>' + h(x.todo) + '</div><p class="tag"><span>効果 ' + IM[x.im] + '</span><span>手間 ' + LV[x.ef] + '</span></p></article>'; }).join('') + '</section>'
+      + '<section class="card"><h2>考えられる原因と、最初に直すこと3つ</h2><p>効果の大きさ、手間、気になっていることから順番を決めました。</p>' + (r.top.length ? '' : '<p>大きな課題は見つかりませんでした。いまの取り組みを続けながら、うまくいっている入口に時間を集めてください。</p>') + r.top.map(function (x, i) { return '<article class="top3"><h3><span>' + (i + 1) + '</span>' + h(x.n) + '</h3><p class="now">いまの状態　' + h(x.v) + '</p><p>' + h(x.why) + '</p><div class="todo"><b>まずやること</b>' + h(x.todo) + '</div><p class="tag"><span>効果 ' + IM[x.im] + '</span><span>手間 ' + LV[x.ef] + '</span></p></article>'; }).join('') + '</section>'
       + '<section class="card"><h2>90日の進め方</h2><ol class="plan">' + r.plan.map(function (p, i) { return p.length ? '<li><h3>' + pl[i] + '</h3><ul>' + p.map(function (x) { return '<li>' + h(x.n) + '</li>'; }).join('') + '</ul></li>' : ''; }).join('') + '</ol><p>月末に30分だけ、問い合わせ数・受注数・かけた費用を並べて見直します。</p></section>'
       + '<section class="card"><h2>全項目の結果</h2>' + r.cats.map(function (c) { var it = r.items.filter(function (x) { return x.cat === c.id; }); return it.length ? '<div class="det"><h3>' + h(c.n) + '<strong>' + (c.score === null ? '対象外' : c.score + '点') + '</strong></h3><p>' + h(c.cm) + '</p>' + it.map(function (x) { return '<div class="it"><div class="ih">' + mark(x.r) + '<b>' + h(x.n) + '</b></div><p class="now">' + h(x.v) + '</p>' + (x.r !== null && x.r <= 0.67 ? '<p>' + h(x.why) + '</p><p><b>直し方：</b>' + h(x.todo) + '</p>' : '') + '</div>'; }).join('') + '</div>' : ''; }).join('') + '</section>' + cmp
       + '<section class="card"><h2>業種別のヒント</h2><ul class="dots">' + r.ind.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></section>'
