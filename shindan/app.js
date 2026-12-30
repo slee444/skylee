@@ -30,8 +30,10 @@
   // 1. 入口
   $('start').addEventListener('submit', function (e) {
     e.preventDefault(); var u = norm($('url').value), v = $('rival').value.trim() ? norm($('rival').value) : '';
-    if (!u) { bad('url', 'サイトのアドレスをご確認ください。例：example.co.jp'); return; }
-    if ($('rival').value.trim() && !v) { bad('rival', '比べたい会社のアドレスをご確認ください。空欄でも進めます。'); return; }
+    if (/[@＠]/.test($('url').value)) { bad('url', 'ここはホームページのURLを入れる欄です。メールアドレスは最後にうかがいます。ホームページがない場合は、下の「ホームページがない方はこちら」からお進みください。'); return; }
+    if (/[@＠]/.test($('rival').value)) { bad('rival', 'ここは比べたい会社のホームページのURLを入れる欄です。空欄でも進めます。'); return; }
+    if (!u) { bad('url', 'ホームページのURLをご確認ください。例：https://example.co.jp'); return; }
+    if ($('rival').value.trim() && !v) { bad('rival', '比べたい会社のURLをご確認ください。空欄でも進めます。'); return; }
     begin(u, v);
   });
   function bad(i, m) { $('startErr').textContent = m; $('startErr').hidden = false; $('url').removeAttribute('aria-invalid'); $('rival').removeAttribute('aria-invalid'); $(i).setAttribute('aria-invalid', 'true'); $(i).focus(); }
