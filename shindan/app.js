@@ -46,8 +46,8 @@
     save();
     var s = steps[st.i], q = s[1], v = st.a[q.id], multi = !!q.multi, pct = Math.round(st.i / steps.length * 100);
     view('<div class="card"><div class="prog"><span>' + ['', 'お悩みと会社のこと', 'いまの集客', 'これからのこと'][s[0]] + '</span><span>' + (st.i + 1) + '／' + steps.length + '問</span></div><div class="track"><i style="width:' + pct + '%"></i></div>'
-      + '<fieldset><legend id="ttl" tabindex="-1">' + h(q.q) + '</legend>' + (q.h ? '<p class="hint">' + h(q.h) + '</p>' : '') + '<div class="ans' + (q.o.length > 5 ? ' two2' : '') + '">'
-      + q.o.map(function (o, i) { var on = multi ? v.indexOf(i) >= 0 : v === i; return '<button type="button" data-i="' + i + '" aria-pressed="' + on + '">' + h(o) + '</button>'; }).join('') + '</div></fieldset>'
+      + '<fieldset><legend id="ttl" tabindex="-1">' + h(q.q) + '</legend>' + (q.h ? '<p class="hint">' + h(q.h) + '</p>' : '') + '<div class="ans' + (q.o.length > 12 ? ' many' : q.o.length > 5 ? ' two2' : '') + '">'
+      + (q.s || q.o.map(function (o, i) { return i; })).map(function (i) { var o = q.o[i], on = multi ? v.indexOf(i) >= 0 : v === i; return '<button type="button" data-i="' + i + '" aria-pressed="' + on + '">' + h(o) + '</button>'; }).join('') + '</div></fieldset>'
       + '<div class="nav2"><button type="button" class="ghost" id="back">戻る</button>' + (multi ? '<button type="button" class="btn" id="next">次へ</button>' : v >= 0 ? '<button type="button" class="ghost" id="next">次へ</button>' : '') + '</div></div>');
     Array.prototype.forEach.call(app.querySelectorAll('[data-i]'), function (b) {
       b.addEventListener('click', function () {
