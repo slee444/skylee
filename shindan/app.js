@@ -83,7 +83,7 @@
       + '<div class="fields">' + [['co', '会社名・屋号', 'text', 'organization'], ['nm', 'お名前', 'text', 'name'], ['em', 'メールアドレス', 'email', 'email'], ['tl', '電話番号', 'tel', 'tel']].map(function (f) { return '<label for="' + f[0] + '"><span>' + f[1] + (f[0] === 'tl' ? ' <em id="tlr" class="opt">任意</em>' : ' <em>必須</em>') + '</span><input id="' + f[0] + '" name="' + f[0] + '" type="' + f[2] + '" autocomplete="' + f[3] + '"' + (f[0] === 'tl' ? '' : ' required') + ' maxlength="120"></label>'; }).join('') + '</div>'
       + '<div class="hp" aria-hidden="true"><label>この欄は空のままにしてください<input id="hp" tabindex="-1" autocomplete="off"></label></div>'
       + '<label class="ck"><input type="checkbox" id="talk"><span><b>30分の無料解説を希望する</b><small>オンラインで結果を一緒に見ながら、順番を決めます。毎月3社までです。日程のご連絡のため、電話番号もご入力ください。</small></span></label>'
-      + '<label class="ck"><input type="checkbox" id="ok"><span>集客に役立つ情報やサービスの案内メールを受け取る（任意）<small>いつでも停止できます。</small></span></label>'
+      + (C.guide ? '<label class="ck"><input type="checkbox" id="ok"><span>集客に役立つ情報やサービスの案内メールを受け取る（任意）<small>いつでも停止できます。</small></span></label>' : '')
       + '<p id="err" class="err" role="alert" hidden></p><button class="btn wide" id="send">レポートを見る</button><p class="fine">入力内容は、診断結果のお届けとご連絡に使います。詳しくは<a href="/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>をご確認ください。</p></form>');
     $('talk').addEventListener('change', function () { $('tlr').textContent = this.checked ? '必須' : '任意'; $('tlr').className = this.checked ? '' : 'opt'; $('tl').required = this.checked; });
     $('lead').addEventListener('submit', function (e) { e.preventDefault(); submit(); });
@@ -93,7 +93,7 @@
     if (sending) return; var v = function (i) { return $(i).value.trim(); };
     var ng = [['co', '会社名・屋号'], ['nm', 'お名前'], ['em', 'メールアドレス'], ['tl', '電話番号']].filter(function (x) { var ok = (v(x[0]) || (x[0] === 'tl' && !$('talk').checked)) && (x[0] !== 'em' || /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v('em'))) && (x[0] !== 'tl' || !v('tl') || /^\D*(\d\D*){10,15}$/.test(v('tl').normalize('NFKC'))); $(x[0]).setAttribute('aria-invalid', !ok); return !ok; });
     if (ng.length) { $('err').textContent = ng.map(function (x) { return x[1]; }).join('、') + 'をご確認ください。'; $('err').hidden = false; $(ng[0][0]).focus(); return; }
-    var lead = { co: v('co'), nm: v('nm'), em: v('em'), tl: v('tl'), talk: $('talk').checked, ok: $('ok').checked }, r = S.evaluate(st.a, siteOf());
+    var lead = { co: v('co'), nm: v('nm'), em: v('em'), tl: v('tl'), talk: $('talk').checked, ok: !!($('ok') && $('ok').checked) }, r = S.evaluate(st.a, siteOf());
     sending = true; $('send').disabled = true; $('send').textContent = '送信しています…'; $('err').hidden = true;
     api({ action: 'lead', url: st.url, rival: st.rival, answers: st.a, lead: lead, from: src, hp: $('hp').value }).then(function (x) {
       if (x && x.reason === 'input') throw { input: 1 };
